@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-public-domain-colorization
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.publicdomaincolorization.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-public-domain-colorization")
+  (:iri-base "https://itonami.cloud/ns/public-domain-colorization#")
+
+  (class :public-domain-colorization/MediaWork
+    (:extends [:kotoba/Resource])
+    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:primary-key :public-domain-colorization/entityId)
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/title :public-domain-colorization/workType :public-domain-colorization/originalYear :public-domain-colorization/sourceMaterialUrl :public-domain-colorization/isIngested])
+    (:invariant "evidenceCount >= 1 && isVerified == true")
+    (:meaning "Supports the invariant that a ProvenanceBundle must contain at least one verified evidence item before a RightsScreening can be submitted."))
+
+  (class :public-domain-colorization/ProvenanceBundle
+    (:extends [:kotoba/Resource])
+    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:primary-key :public-domain-colorization/entityId)
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/provenanceNarrative :public-domain-colorization/evidenceCount :public-domain-colorization/isVerified])
+    (:invariant "forall screening in screenedWork.rightsScreenings: exists conclusion in screening.reviewConclusions where conclusion.isApproved == true")
+    (:meaning "Enforces that publication of a DerivativeAsset requires an approved ReviewConclusion for every jurisdiction listed in the associated RightsS"))
+
+  (class :public-domain-colorization/RightsScreening
+    (:extends [:kotoba/Resource])
+    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:primary-key :public-domain-colorization/entityId)
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/jurisdiction :public-domain-colorization/conclusion :public-domain-colorization/screenedAt :public-domain-colorization/isPublishable])
+    (:invariant "isSuccessful == true")
+    (:meaning "Guards that a ColorizationRun must be successful before any DerivativeAsset can be generated from it."))
+
+  (class :public-domain-colorization/ColorizationRun
+    (:extends [:kotoba/Resource])
+    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:primary-key :public-domain-colorization/entityId)
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/runVariables :public-domain-colorization/frameCount :public-domain-colorization/startedAt :public-domain-colorization/completedAt :public-domain-colorization/isSuccessful])
+    (:invariant "targetLanguage != null && isPublished == false")
+    (:meaning "Ensures that localized DerivativeAssets (subtitles, dubbed audio) are only produced after QC and that targetLanguage is set."))
+
+  (class :public-domain-colorization/ReviewConclusion
+    (:extends [:kotoba/Resource])
+    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:primary-key :public-domain-colorization/entityId)
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/reviewerId :public-domain-colorization/jurisdiction :public-domain-colorization/conclusionText :public-domain-colorization/signedAt :public-domain-colorization/isApproved])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A human reviewer's jurisdiction-specific public-domain conclusion that gates publication of a media work."))
+
+  (class :public-domain-colorization/DerivativeAsset
+    (:extends [:kotoba/Resource])
+    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:primary-key :public-domain-colorization/entityId)
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/assetType :public-domain-colorization/outputUrl :public-domain-colorization/noticeText :public-domain-colorization/targetLanguage :public-domain-colorization/isPublished])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A colorized or restored derivative output asset released with a machine-readable notice separating source public-domain evidence from new restoration contribution rights."))
+
+  (relation :public-domain-colorization/hasProvenanceBundle
+    (:from :public-domain-colorization/MediaWork)
+    (:to :public-domain-colorization/ProvenanceBundle)
+    (:foreign-key :public-domain-colorization/entityId))
+
+  (relation :public-domain-colorization/hasRightsScreening
+    (:from :public-domain-colorization/MediaWork)
+    (:to :public-domain-colorization/RightsScreening)
+    (:foreign-key :public-domain-colorization/entityId))
+
+  (relation :public-domain-colorization/producesColorizationRun
+    (:from :public-domain-colorization/MediaWork)
+    (:to :public-domain-colorization/ColorizationRun)
+    (:foreign-key :public-domain-colorization/entityId))
+
+  (relation :public-domain-colorization/requiresReviewConclusion
+    (:from :public-domain-colorization/RightsScreening)
+    (:to :public-domain-colorization/ReviewConclusion)
+    (:foreign-key :public-domain-colorization/entityId))
+
+  (relation :public-domain-colorization/generatesDerivativeAsset
+    (:from :public-domain-colorization/ColorizationRun)
+    (:to :public-domain-colorization/DerivativeAsset)
+    (:foreign-key :public-domain-colorization/entityId))
+
+  (action :public-domain-colorization/ingest-source-material
+    (:target :public-domain-colorization/MediaWork)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Legally ingest source material for a media work, marking it as available for the restoration and colorization pipeline."))
+
+  (action :public-domain-colorization/record-provenance-evidence
+    (:target :public-domain-colorization/ProvenanceBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Attach a new evidence item to a provenance bundle, incrementing the evidence count and updating the provenance narrative."))
+
+  (action :public-domain-colorization/submit-rights-screening
+    (:target :public-domain-colorization/RightsScreening)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Delegate a per-jurisdiction rights screening request to the copyright screening service and record the initial screening outcome."))
+
+  (action :public-domain-colorization/sign-review-conclusion
+    (:target :public-domain-colorization/ReviewConclusion)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a human reviewer's jurisdiction-specific public-domain conclusion, gating publication for the associated rights screening."))
+
+  (action :public-domain-colorization/publish-derivative-asset
+    (:target :public-domain-colorization/DerivativeAsset)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Release a colorized or restored derivative asset with its machine-readable notice, contingent on approved review conclusions for all target jurisdictions."))
+
+)

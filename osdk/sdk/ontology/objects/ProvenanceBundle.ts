@@ -17,14 +17,19 @@ import type {
 
 export namespace ProvenanceBundle {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'evidenceCount'
+    | 'evidenceType'
+    | 'evidenceUri'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'provenanceNarrative'
+    | 'jurisdiction'
+    | 'ontologyVerificationState'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -33,6 +38,18 @@ export namespace ProvenanceBundle {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceScore'
+     */
+    readonly confidenceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -54,9 +71,15 @@ export namespace ProvenanceBundle {
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceCount'
+     *   display name: 'EvidenceType'
      */
-    readonly evidenceCount: $PropType['integer'] | undefined;
+    readonly evidenceType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EvidenceUri'
+     */
+    readonly evidenceUri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,15 +95,27 @@ export namespace ProvenanceBundle {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'Jurisdiction'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly jurisdiction: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceNarrative'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly provenanceNarrative: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +158,7 @@ export interface ProvenanceBundle extends $ObjectTypeDefinition {
     strictProps: ProvenanceBundle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProvenanceBundle';
-    description: 'A recorded bundle of provenance evidence documenting the origin, custody chain, and legal history of a media work.';
+    description: 'A machine-readable evidence package recording the public-domain status of a media work across jurisdictions.';
     displayName: 'Provenance Bundle';
     icon: {
       type: 'blueprint';
@@ -132,10 +167,10 @@ export interface ProvenanceBundle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       sourceWork: $ObjectMetadata.Link<MediaWork, false>;
@@ -144,6 +179,18 @@ export interface ProvenanceBundle extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceScore'
+       */
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -165,9 +212,15 @@ export interface ProvenanceBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceCount'
+       *   display name: 'EvidenceType'
        */
-      evidenceCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      evidenceType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EvidenceUri'
+       */
+      evidenceUri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +236,27 @@ export interface ProvenanceBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'Jurisdiction'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceNarrative'
+       *   display name: 'OntologyVerificationState'
        */
-      provenanceNarrative: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

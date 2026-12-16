@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RightsScreening } from './RightsScreening.js';
+import type { DerivativeAsset } from './DerivativeAsset.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,39 @@ import type {
 
 export namespace ReviewConclusion {
   export type PropertyKeys =
-    | 'conclusionText'
+    | 'canonicalTargetId'
+    | 'conclusion'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
     | 'jurisdiction'
+    | 'ontologyVerificationState'
+    | 'rationale'
+    | 'repositoryAnchorId'
     | 'reviewerId'
     | 'signedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly screeningRecord: $SingleLinkAccessor<RightsScreening>;
+    readonly gatedAsset: $SingleLinkAccessor<DerivativeAsset>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConclusionText'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly conclusionText: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Conclusion'
+     */
+    readonly conclusion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +83,27 @@ export namespace ReviewConclusion {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
-     */
-    readonly isApproved: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'Jurisdiction'
      */
     readonly jurisdiction: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Rationale'
+     */
+    readonly rationale: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ReviewConclusion extends $ObjectTypeDefinition {
     strictProps: ReviewConclusion.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ReviewConclusion';
-    description: "A human reviewer's jurisdiction-specific public-domain conclusion that gates publication of a media work.";
+    description: "A human reviewer's jurisdiction-specific public-domain conclusion, required before any derivative asset can be published.";
     displayName: 'Review Conclusion';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface ReviewConclusion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      screeningRecord: $ObjectMetadata.Link<RightsScreening, false>;
+      gatedAsset: $ObjectMetadata.Link<DerivativeAsset, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,15 @@ export interface ReviewConclusion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConclusionText'
+       *   display name: 'CanonicalTargetId'
        */
-      conclusionText: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Conclusion'
+       */
+      conclusion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +224,27 @@ export interface ReviewConclusion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
-       */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'Jurisdiction'
        */
       jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Rationale'
+       */
+      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

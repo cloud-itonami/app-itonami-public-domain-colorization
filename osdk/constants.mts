@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.publicdomaincolorization" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiPublicDomainColorization" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Public Domain Colorization Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for tracking restored and colorized public-domain audiovisual works through provenance, rights screening, review, and derivative publication pipelines." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for the etzhayyim public-domain colorization pipeline, governing provenance capture, rights screening, derivative asset publication, and jurisdiction-specific review conclusions." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "publicDomainColorizationToRepositoryAnchor",
+    "fromObject": "MediaWork",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "publicDomainColorizationToCanonicalParent",
+    "fromObject": "MediaWork",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/public-domain-colorization-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -21,20 +43,20 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "ProvenanceBundle": "entityId",
   "RightsScreening": "entityId",
   "ColorizationRun": "entityId",
-  "ReviewConclusion": "entityId",
-  "DerivativeAsset": "entityId"
+  "DerivativeAsset": "entityId",
+  "ReviewConclusion": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "ingest-source-material": {
     "objectType": "MediaWork",
     "primaryKey": "entityId"
   },
-  "record-provenance-evidence": {
-    "objectType": "ProvenanceBundle",
-    "primaryKey": "entityId"
-  },
   "submit-rights-screening": {
     "objectType": "RightsScreening",
+    "primaryKey": "entityId"
+  },
+  "record-provenance-evidence": {
+    "objectType": "ProvenanceBundle",
     "primaryKey": "entityId"
   },
   "sign-review-conclusion": {

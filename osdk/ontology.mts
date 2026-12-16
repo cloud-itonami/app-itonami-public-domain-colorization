@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-public-domain-colorization under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objMediaWork = defineObject({
   apiName: "MediaWork",
   displayName: "Media Work",
   pluralDisplayName: "Media Works",
-  description: "A public-domain audiovisual work (film, animation, newsreel, short film, silent film, trailer, or related stills) eligible for restoration and colorization.",
+  description: "A public-domain audiovisual work (film, animation, newsreel, short film, silent film, trailer, or related still) eligible for colorization and restoration.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -93,12 +137,16 @@ export const objMediaWork = defineObject({
     title: str(),
     workType: str(),
     originalYear: int(),
-    sourceMaterialUrl: str(),
-    isIngested: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceMaterialUri: str(),
+    ingestedAt: ts(),
+    isRestorable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,19 +156,24 @@ export const objProvenanceBundle = defineObject({
   apiName: "ProvenanceBundle",
   displayName: "Provenance Bundle",
   pluralDisplayName: "Provenance Bundles",
-  description: "A recorded bundle of provenance evidence documenting the origin, custody chain, and legal history of a media work.",
+  description: "A machine-readable evidence package recording the public-domain status of a media work across jurisdictions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    provenanceNarrative: str(),
-    evidenceCount: int(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    jurisdiction: str(),
+    evidenceType: str(),
+    evidenceUri: str(),
+    recordedAt: ts(),
+    confidenceScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,20 +183,23 @@ export const objRightsScreening = defineObject({
   apiName: "RightsScreening",
   displayName: "Rights Screening",
   pluralDisplayName: "Rights Screenings",
-  description: "A per-jurisdiction rights screening record delegated to the copyright screening service, capturing territory-specific public-domain conclusions.",
+  description: "A per-jurisdiction rights screening record delegated to copyright.etzhayyim.com, determining whether a work is publishable in a given territory.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     jurisdiction: str(),
-    conclusion: str(),
-    screenedAt: ts(),
-    isPublishable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    screeningStatus: str(),
+    submittedAt: ts(),
+    resolvedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,45 +209,23 @@ export const objColorizationRun = defineObject({
   apiName: "ColorizationRun",
   displayName: "Colorization Run",
   pluralDisplayName: "Colorization Runs",
-  description: "A compute execution record for frame restoration and colorization of a media work, tracking pipeline variables and output assets.",
+  description: "An execution of the colorization and restoration pipeline for a specific media work, tracking processing state and quality metrics.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    runVariables: str(),
-    frameCount: int(),
     startedAt: ts(),
     completedAt: ts(),
-    isSuccessful: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objReviewConclusion = defineObject({
-  apiName: "ReviewConclusion",
-  displayName: "Review Conclusion",
-  pluralDisplayName: "Review Conclusions",
-  description: "A human reviewer's jurisdiction-specific public-domain conclusion that gates publication of a media work.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    reviewerId: str(),
-    jurisdiction: str(),
-    conclusionText: str(),
-    signedAt: ts(),
-    isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    qualityScore: dbl(),
+    targetLanguage: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,21 +235,51 @@ export const objDerivativeAsset = defineObject({
   apiName: "DerivativeAsset",
   displayName: "Derivative Asset",
   pluralDisplayName: "Derivative Assets",
-  description: "A colorized or restored derivative output asset released with a machine-readable notice separating source public-domain evidence from new restoration contribution rights.",
+  description: "A published colorized or restored derivative output, released with a machine-readable notice separating source public-domain evidence from new restoration contribution rights.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    assetType: str(),
-    outputUrl: str(),
-    noticeText: str(),
-    targetLanguage: str(),
+    assetUri: str(),
+    publicationNotice: str(),
+    publishedAt: ts(),
     isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    resolutionTier: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objReviewConclusion = defineObject({
+  apiName: "ReviewConclusion",
+  displayName: "Review Conclusion",
+  pluralDisplayName: "Review Conclusions",
+  description: "A human reviewer's jurisdiction-specific public-domain conclusion, required before any derivative asset can be published.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    reviewerId: str(),
+    jurisdiction: str(),
+    conclusion: str(),
+    signedAt: ts(),
+    rationale: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -290,31 +354,8 @@ export const linkProducesColorizationRun = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRequiresReviewConclusion = defineLink({
-  apiName: "requiresReviewConclusion",
-  one: {
-    object: objRightsScreening,
-    metadata: {
-      apiName: "reviewConclusions",
-      displayName: "reviewConclusions",
-      pluralDisplayName: "reviewConclusions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objReviewConclusion,
-    metadata: {
-      apiName: "screeningRecord",
-      displayName: "screeningRecord",
-      pluralDisplayName: "screeningRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkGeneratesDerivativeAsset = defineLink({
-  apiName: "generatesDerivativeAsset",
+export const linkYieldsDerivativeAsset = defineLink({
+  apiName: "yieldsDerivativeAsset",
   one: {
     object: objColorizationRun,
     metadata: {
@@ -336,11 +377,80 @@ export const linkGeneratesDerivativeAsset = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkGatedByReviewConclusion = defineLink({
+  apiName: "gatedByReviewConclusion",
+  one: {
+    object: objDerivativeAsset,
+    metadata: {
+      apiName: "reviewConclusions",
+      displayName: "reviewConclusions",
+      pluralDisplayName: "reviewConclusions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objReviewConclusion,
+    metadata: {
+      apiName: "gatedAsset",
+      displayName: "gatedAsset",
+      pluralDisplayName: "gatedAsset",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "publicDomainColorizationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "publicDomainColorizationGovernedRecords",
+      displayName: "publicDomainColorizationGovernedRecords",
+      pluralDisplayName: "publicDomainColorizationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMediaWork,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "publicDomainColorizationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "publicDomainColorizationDomainItems",
+      displayName: "publicDomainColorizationDomainItems",
+      pluralDisplayName: "publicDomainColorizationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMediaWork,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionIngestSourceMaterial = defineCreateObjectAction({
   objectType: objMediaWork,
   apiName: "ingest-source-material",
   displayName: "Ingest Source Material",
-  description: "Legally ingest source material for a media work, marking it as available for the restoration and colorization pipeline.",
+  description: "Ingest legally sourced public-domain audiovisual material into the ontology, creating a MediaWork record with source provenance.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -355,17 +465,17 @@ export const actionIngestSourceMaterial = defineCreateObjectAction({
   },
 });
 
-export const actionRecordProvenanceEvidence = defineCreateObjectAction({
-  objectType: objProvenanceBundle,
-  apiName: "record-provenance-evidence",
-  displayName: "Record Provenance Evidence",
-  description: "Attach a new evidence item to a provenance bundle, incrementing the evidence count and updating the provenance narrative.",
+export const actionSubmitRightsScreening = defineCreateObjectAction({
+  objectType: objRightsScreening,
+  apiName: "submit-rights-screening",
+  displayName: "Submit Rights Screening",
+  description: "Submit a per-jurisdiction rights screening request to copyright.etzhayyim.com for a media work.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    provenanceNarrative: reqStr(),
-    evidenceCount: reqInt(),
-    isVerified: reqBool(),
+    jurisdiction: reqStr(),
+    screeningStatus: reqStr(),
+    submittedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -374,17 +484,17 @@ export const actionRecordProvenanceEvidence = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitRightsScreening = defineCreateObjectAction({
-  objectType: objRightsScreening,
-  apiName: "submit-rights-screening",
-  displayName: "Submit Rights Screening",
-  description: "Delegate a per-jurisdiction rights screening request to the copyright screening service and record the initial screening outcome.",
+export const actionRecordProvenanceEvidence = defineCreateObjectAction({
+  objectType: objProvenanceBundle,
+  apiName: "record-provenance-evidence",
+  displayName: "Record Provenance Evidence",
+  description: "Record jurisdiction-specific public-domain evidence into a provenance bundle linked to a media work.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     jurisdiction: reqStr(),
-    conclusion: reqStr(),
-    screenedAt: reqTs(),
+    evidenceType: reqStr(),
+    evidenceUri: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,13 +507,13 @@ export const actionSignReviewConclusion = defineCreateObjectAction({
   objectType: objReviewConclusion,
   apiName: "sign-review-conclusion",
   displayName: "Sign Review Conclusion",
-  description: "Record a human reviewer's jurisdiction-specific public-domain conclusion, gating publication for the associated rights screening.",
+  description: "Have a human reviewer sign a jurisdiction-specific public-domain conclusion, gating derivative publication.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     reviewerId: reqStr(),
     jurisdiction: reqStr(),
-    conclusionText: reqStr(),
+    conclusion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -416,13 +526,13 @@ export const actionPublishDerivativeAsset = defineCreateObjectAction({
   objectType: objDerivativeAsset,
   apiName: "publish-derivative-asset",
   displayName: "Publish Derivative Asset",
-  description: "Release a colorized or restored derivative asset with its machine-readable notice, contingent on approved review conclusions for all target jurisdictions.",
+  description: "Publish a colorized or restored derivative asset with a machine-readable notice, contingent on a signed review conclusion.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    assetType: reqStr(),
-    outputUrl: reqStr(),
-    noticeText: reqStr(),
+    assetUri: reqStr(),
+    publicationNotice: reqStr(),
+    publishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

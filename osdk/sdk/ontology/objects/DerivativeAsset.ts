@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ColorizationRun } from './ColorizationRun.js';
+import type { ReviewConclusion } from './ReviewConclusion.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,40 @@ import type {
 
 export namespace DerivativeAsset {
   export type PropertyKeys =
-    | 'assetType'
+    | 'assetUri'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
-    | 'noticeText'
-    | 'outputUrl'
-    | 'targetLanguage'
+    | 'ontologyVerificationState'
+    | 'publicationNotice'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
+    | 'resolutionTier'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly producingRun: $SingleLinkAccessor<ColorizationRun>;
+    readonly reviewConclusions: ReviewConclusion.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetType'
+     *   display name: 'AssetUri'
      */
-    readonly assetType: $PropType['string'] | undefined;
+    readonly assetUri: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +91,33 @@ export namespace DerivativeAsset {
     /**
      *   property status: active
      *
-     *   display name: 'NoticeText'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly noticeText: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OutputUrl'
+     *   display name: 'PublicationNotice'
      */
-    readonly outputUrl: $PropType['string'] | undefined;
+    readonly publicationNotice: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetLanguage'
+     *   display name: 'PublishedAt'
      */
-    readonly targetLanguage: $PropType['string'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolutionTier'
+     */
+    readonly resolutionTier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface DerivativeAsset extends $ObjectTypeDefinition {
     strictProps: DerivativeAsset.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DerivativeAsset';
-    description: 'A colorized or restored derivative output asset released with a machine-readable notice separating source public-domain evidence from new restoration contribution rights.';
+    description: 'A published colorized or restored derivative output, released with a machine-readable notice separating source public-domain evidence from new restoration contribution rights.';
     displayName: 'Derivative Asset';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface DerivativeAsset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       producingRun: $ObjectMetadata.Link<ColorizationRun, false>;
+      reviewConclusions: $ObjectMetadata.Link<ReviewConclusion, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +185,15 @@ export interface DerivativeAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssetType'
+       *   display name: 'AssetUri'
        */
-      assetType: $PropertyDef<'string', 'nullable', 'single'>;
+      assetUri: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +233,33 @@ export interface DerivativeAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NoticeText'
+       *   display name: 'OntologyVerificationState'
        */
-      noticeText: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OutputUrl'
+       *   display name: 'PublicationNotice'
        */
-      outputUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      publicationNotice: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetLanguage'
+       *   display name: 'PublishedAt'
        */
-      targetLanguage: $PropertyDef<'string', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolutionTier'
+       */
+      resolutionTier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

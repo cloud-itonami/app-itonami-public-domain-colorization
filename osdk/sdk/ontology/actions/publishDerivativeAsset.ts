@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishDerivativeAsset {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assetType: {
-      displayName: 'AssetType';
+    assetUri: {
+      displayName: 'AssetUri';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,20 +59,32 @@ export namespace publishDerivativeAsset {
       nullable: true;
       type: 'boolean';
     };
-    noticeText: {
-      displayName: 'NoticeText';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publicationNotice: {
+      displayName: 'PublicationNotice';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    outputUrl: {
-      displayName: 'OutputUrl';
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    targetLanguage: {
-      displayName: 'TargetLanguage';
+    resolutionTier: {
+      displayName: 'ResolutionTier';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,10 +104,12 @@ export namespace publishDerivativeAsset {
   };
 
   /**
-   * Release a colorized or restored derivative asset with its machine-readable notice, contingent on approved review conclusions for all target jurisdictions.
+   * Publish a colorized or restored derivative asset with a machine-readable notice, contingent on a signed review conclusion.
    */
   export interface Params {
-    readonly assetType: ActionParam.PrimitiveType<'string'>;
+    readonly assetUri: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +123,15 @@ export namespace publishDerivativeAsset {
 
     readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly noticeText: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly outputUrl: ActionParam.PrimitiveType<'string'>;
+    readonly publicationNotice: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetLanguage?: ActionParam.PrimitiveType<'string'> | null;
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolutionTier?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace publishDerivativeAsset {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Release a colorized or restored derivative asset with its machine-readable notice, contingent on approved review conclusions for all target jurisdictions.
+     * Publish a colorized or restored derivative asset with a machine-readable notice, contingent on a signed review conclusion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishDerivativeAsset.Params,
@@ -132,29 +156,32 @@ export namespace publishDerivativeAsset {
 }
 
 /**
- * Release a colorized or restored derivative asset with its machine-readable notice, contingent on approved review conclusions for all target jurisdictions.
+ * Publish a colorized or restored derivative asset with a machine-readable notice, contingent on a signed review conclusion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} assetType
+ * @param {ActionParam.PrimitiveType<"string">} assetUri
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} noticeText
- * @param {ActionParam.PrimitiveType<"string">} outputUrl
- * @param {ActionParam.PrimitiveType<"string">} [targetLanguage]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} publicationNotice
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [resolutionTier]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishDerivativeAsset extends ActionDefinition<publishDerivativeAsset.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishDerivativeAsset';
-    description: 'Release a colorized or restored derivative asset with its machine-readable notice, contingent on approved review conclusions for all target jurisdictions.';
+    description: 'Publish a colorized or restored derivative asset with a machine-readable notice, contingent on a signed review conclusion.';
     displayName: 'Publish Derivative Asset';
     modifiedEntities: {
       DerivativeAsset: {

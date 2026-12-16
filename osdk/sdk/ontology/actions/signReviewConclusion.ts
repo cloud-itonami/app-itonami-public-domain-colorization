@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace signReviewConclusion {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    conclusionText: {
-      displayName: 'ConclusionText';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conclusion: {
+      displayName: 'Conclusion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,16 +53,28 @@ export namespace signReviewConclusion {
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     jurisdiction: {
       displayName: 'Jurisdiction';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rationale: {
+      displayName: 'Rationale';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     reviewerId: {
@@ -86,10 +104,12 @@ export namespace signReviewConclusion {
   };
 
   /**
-   * Record a human reviewer's jurisdiction-specific public-domain conclusion, gating publication for the associated rights screening.
+   * Have a human reviewer sign a jurisdiction-specific public-domain conclusion, gating derivative publication.
    */
   export interface Params {
-    readonly conclusionText: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conclusion: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,9 +121,13 @@ export namespace signReviewConclusion {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly jurisdiction: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rationale?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly reviewerId: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +141,7 @@ export namespace signReviewConclusion {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a human reviewer's jurisdiction-specific public-domain conclusion, gating publication for the associated rights screening.
+     * Have a human reviewer sign a jurisdiction-specific public-domain conclusion, gating derivative publication.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: signReviewConclusion.Params,
@@ -132,20 +156,23 @@ export namespace signReviewConclusion {
 }
 
 /**
- * Record a human reviewer's jurisdiction-specific public-domain conclusion, gating publication for the associated rights screening.
+ * Have a human reviewer sign a jurisdiction-specific public-domain conclusion, gating derivative publication.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} conclusionText
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} conclusion
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
  * @param {ActionParam.PrimitiveType<"string">} jurisdiction
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [rationale]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} reviewerId
  * @param {ActionParam.PrimitiveType<"timestamp">} [signedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -154,7 +181,7 @@ export namespace signReviewConclusion {
 export interface signReviewConclusion extends ActionDefinition<signReviewConclusion.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'signReviewConclusion';
-    description: "Record a human reviewer's jurisdiction-specific public-domain conclusion, gating publication for the associated rights screening.";
+    description: 'Have a human reviewer sign a jurisdiction-specific public-domain conclusion, gating derivative publication.';
     displayName: 'Sign Review Conclusion';
     modifiedEntities: {
       ReviewConclusion: {

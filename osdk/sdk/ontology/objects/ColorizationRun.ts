@@ -18,16 +18,18 @@ import type {
 
 export namespace ColorizationRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'frameCount'
     | 'governanceStatus'
-    | 'isSuccessful'
-    | 'runVariables'
+    | 'ontologyVerificationState'
+    | 'qualityScore'
+    | 'repositoryAnchorId'
     | 'startedAt'
+    | 'targetLanguage'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,6 +39,12 @@ export namespace ColorizationRun {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +78,39 @@ export namespace ColorizationRun {
     /**
      *   property status: active
      *
-     *   display name: 'FrameCount'
-     */
-    readonly frameCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSuccessful'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSuccessful: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunVariables'
+     *   display name: 'QualityScore'
      */
-    readonly runVariables: $PropType['string'] | undefined;
+    readonly qualityScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetLanguage'
+     */
+    readonly targetLanguage: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface ColorizationRun extends $ObjectTypeDefinition {
     strictProps: ColorizationRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ColorizationRun';
-    description: 'A compute execution record for frame restoration and colorization of a media work, tracking pipeline variables and output assets.';
+    description: 'An execution of the colorization and restoration pipeline for a specific media work, tracking processing state and quality metrics.';
     displayName: 'Colorization Run';
     icon: {
       type: 'blueprint';
@@ -148,10 +162,10 @@ export interface ColorizationRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       derivativeAssets: $ObjectMetadata.Link<DerivativeAsset, true>;
@@ -161,6 +175,12 @@ export interface ColorizationRun extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +214,39 @@ export interface ColorizationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FrameCount'
-       */
-      frameCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSuccessful'
+       *   display name: 'OntologyVerificationState'
        */
-      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunVariables'
+       *   display name: 'QualityScore'
        */
-      runVariables: $PropertyDef<'string', 'nullable', 'single'>;
+      qualityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetLanguage'
+       */
+      targetLanguage: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

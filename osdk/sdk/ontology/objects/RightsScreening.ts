@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MediaWork } from './MediaWork.js';
-import type { ReviewConclusion } from './ReviewConclusion.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +17,22 @@ import type {
 
 export namespace RightsScreening {
   export type PropertyKeys =
-    | 'conclusion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublishable'
     | 'jurisdiction'
-    | 'screenedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolvedAt'
+    | 'screeningStatus'
+    | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reviewConclusions: ReviewConclusion.ObjectSet;
     readonly screenedWork: $SingleLinkAccessor<MediaWork>;
   }
 
@@ -39,9 +40,9 @@ export namespace RightsScreening {
     /**
      *   property status: active
      *
-     *   display name: 'Conclusion'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly conclusion: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +76,39 @@ export namespace RightsScreening {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublishable'
-     */
-    readonly isPublishable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'Jurisdiction'
      */
     readonly jurisdiction: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScreenedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly screenedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolvedAt'
+     */
+    readonly resolvedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScreeningStatus'
+     */
+    readonly screeningStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmittedAt'
+     */
+    readonly submittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface RightsScreening extends $ObjectTypeDefinition {
     strictProps: RightsScreening.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RightsScreening';
-    description: 'A per-jurisdiction rights screening record delegated to the copyright screening service, capturing territory-specific public-domain conclusions.';
+    description: 'A per-jurisdiction rights screening record delegated to copyright.etzhayyim.com, determining whether a work is publishable in a given territory.';
     displayName: 'Rights Screening';
     icon: {
       type: 'blueprint';
@@ -141,13 +160,12 @@ export interface RightsScreening extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reviewConclusions: $ObjectMetadata.Link<ReviewConclusion, true>;
       screenedWork: $ObjectMetadata.Link<MediaWork, false>;
     };
     pluralDisplayName: '';
@@ -157,9 +175,9 @@ export interface RightsScreening extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Conclusion'
+       *   display name: 'CanonicalTargetId'
        */
-      conclusion: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +211,39 @@ export interface RightsScreening extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublishable'
-       */
-      isPublishable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'Jurisdiction'
        */
       jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScreenedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      screenedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolvedAt'
+       */
+      resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScreeningStatus'
+       */
+      screeningStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmittedAt'
+       */
+      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

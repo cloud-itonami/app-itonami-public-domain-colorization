@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProvenanceBundle } from './ProvenanceBundle.js';
 import type { RightsScreening } from './RightsScreening.js';
 import type { ColorizationRun } from './ColorizationRun.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +21,38 @@ import type {
 
 export namespace MediaWork {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isIngested'
+    | 'ingestedAt'
+    | 'isRestorable'
+    | 'ontologyVerificationState'
     | 'originalYear'
-    | 'sourceMaterialUrl'
+    | 'repositoryAnchorId'
+    | 'sourceMaterialUri'
     | 'title'
     | 'updatedAt'
     | 'validationDigest'
     | 'workType';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly colorizationRuns: ColorizationRun.ObjectSet;
     readonly provenanceBundles: ProvenanceBundle.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly rightsScreenings: RightsScreening.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,9 +86,21 @@ export namespace MediaWork {
     /**
      *   property status: active
      *
-     *   display name: 'IsIngested'
+     *   display name: 'IngestedAt'
      */
-    readonly isIngested: $PropType['boolean'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsRestorable'
+     */
+    readonly isRestorable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,9 +110,15 @@ export namespace MediaWork {
     /**
      *   property status: active
      *
-     *   display name: 'SourceMaterialUrl'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceMaterialUrl: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceMaterialUri'
+     */
+    readonly sourceMaterialUri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +173,7 @@ export interface MediaWork extends $ObjectTypeDefinition {
     strictProps: MediaWork.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MediaWork';
-    description: 'A public-domain audiovisual work (film, animation, newsreel, short film, silent film, trailer, or related stills) eligible for restoration and colorization.';
+    description: 'A public-domain audiovisual work (film, animation, newsreel, short film, silent film, trailer, or related still) eligible for colorization and restoration.';
     displayName: 'Media Work';
     icon: {
       type: 'blueprint';
@@ -150,20 +182,28 @@ export interface MediaWork extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       colorizationRuns: $ObjectMetadata.Link<ColorizationRun, true>;
       provenanceBundles: $ObjectMetadata.Link<ProvenanceBundle, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       rightsScreenings: $ObjectMetadata.Link<RightsScreening, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +237,21 @@ export interface MediaWork extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsIngested'
+       *   display name: 'IngestedAt'
        */
-      isIngested: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsRestorable'
+       */
+      isRestorable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +261,15 @@ export interface MediaWork extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceMaterialUrl'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceMaterialUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceMaterialUri'
+       */
+      sourceMaterialUri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

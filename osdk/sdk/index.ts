@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ColorizationRun,
   DerivativeAsset,
+  RepositoryAnchor,
   MediaWork,
+  SekaiShushuDomain,
   ProvenanceBundle,
   ReviewConclusion,
   RightsScreening,

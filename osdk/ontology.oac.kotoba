@@ -6,57 +6,65 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-public-domain-colorization")
   (:iri-base "https://itonami.cloud/ns/public-domain-colorization#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :public-domain-colorization/MediaWork
     (:extends [:kotoba/Resource])
-    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :public-domain-colorization/entityId)
-    (:required [:public-domain-colorization/entityId :public-domain-colorization/title :public-domain-colorization/workType :public-domain-colorization/originalYear :public-domain-colorization/sourceMaterialUrl :public-domain-colorization/isIngested])
-    (:invariant "evidenceCount >= 1 && isVerified == true")
-    (:meaning "Supports the invariant that a ProvenanceBundle must contain at least one verified evidence item before a RightsScreening can be submitted."))
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/title :public-domain-colorization/workType :public-domain-colorization/originalYear :public-domain-colorization/sourceMaterialUri :public-domain-colorization/ingestedAt :public-domain-colorization/isRestorable])
+    (:invariant "MediaWork.provenanceBundles.count >= 1")
+    (:meaning "Enforces that every MediaWork must have at least one ProvenanceBundle before any ColorizationRun can be initiated."))
 
   (class :public-domain-colorization/ProvenanceBundle
     (:extends [:kotoba/Resource])
-    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :public-domain-colorization/entityId)
-    (:required [:public-domain-colorization/entityId :public-domain-colorization/provenanceNarrative :public-domain-colorization/evidenceCount :public-domain-colorization/isVerified])
-    (:invariant "forall screening in screenedWork.rightsScreenings: exists conclusion in screening.reviewConclusions where conclusion.isApproved == true")
-    (:meaning "Enforces that publication of a DerivativeAsset requires an approved ReviewConclusion for every jurisdiction listed in the associated RightsS"))
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/jurisdiction :public-domain-colorization/evidenceType :public-domain-colorization/evidenceUri :public-domain-colorization/recordedAt :public-domain-colorization/confidenceScore])
+    (:invariant "DerivativeAsset.isPublished == true implies exists ReviewConclusion where ReviewConclusion.jurisdiction == DerivativeAsset.jurisdiction and")
+    (:meaning "Ensures that a DerivativeAsset cannot be published in a jurisdiction without a matching signed ReviewConclusion for that jurisdiction."))
 
   (class :public-domain-colorization/RightsScreening
     (:extends [:kotoba/Resource])
-    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :public-domain-colorization/entityId)
-    (:required [:public-domain-colorization/entityId :public-domain-colorization/jurisdiction :public-domain-colorization/conclusion :public-domain-colorization/screenedAt :public-domain-colorization/isPublishable])
-    (:invariant "isSuccessful == true")
-    (:meaning "Guards that a ColorizationRun must be successful before any DerivativeAsset can be generated from it."))
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/jurisdiction :public-domain-colorization/screeningStatus :public-domain-colorization/submittedAt :public-domain-colorization/resolvedAt])
+    (:invariant "RightsScreening.egressPermitted == false implies no DerivativeAsset may be published for that jurisdiction")
+    (:meaning "Guards the Green-Cross ADR-2608130100 egress posture by blocking derivative publication when egress is not permitted for the target jurisdic"))
 
   (class :public-domain-colorization/ColorizationRun
     (:extends [:kotoba/Resource])
-    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :public-domain-colorization/entityId)
-    (:required [:public-domain-colorization/entityId :public-domain-colorization/runVariables :public-domain-colorization/frameCount :public-domain-colorization/startedAt :public-domain-colorization/completedAt :public-domain-colorization/isSuccessful])
-    (:invariant "targetLanguage != null && isPublished == false")
-    (:meaning "Ensures that localized DerivativeAssets (subtitles, dubbed audio) are only produced after QC and that targetLanguage is set."))
-
-  (class :public-domain-colorization/ReviewConclusion
-    (:extends [:kotoba/Resource])
-    (:implements [:public-domain-colorization/DomainGovernedArtifact])
-    (:primary-key :public-domain-colorization/entityId)
-    (:required [:public-domain-colorization/entityId :public-domain-colorization/reviewerId :public-domain-colorization/jurisdiction :public-domain-colorization/conclusionText :public-domain-colorization/signedAt :public-domain-colorization/isApproved])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A human reviewer's jurisdiction-specific public-domain conclusion that gates publication of a media work."))
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/startedAt :public-domain-colorization/completedAt :public-domain-colorization/qualityScore :public-domain-colorization/targetLanguage])
+    (:invariant "ColorizationRun.executionMode == 'validateAndExecute' implies ColorizationRun.validationDigest is not null")
+    (:meaning "Binds a ColorizationRun's validateOnly admission to validateAndExecute execution via a SHA-256 validation digest."))
 
   (class :public-domain-colorization/DerivativeAsset
     (:extends [:kotoba/Resource])
-    (:implements [:public-domain-colorization/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :public-domain-colorization/entityId)
-    (:required [:public-domain-colorization/entityId :public-domain-colorization/assetType :public-domain-colorization/outputUrl :public-domain-colorization/noticeText :public-domain-colorization/targetLanguage :public-domain-colorization/isPublished])
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/assetUri :public-domain-colorization/publicationNotice :public-domain-colorization/publishedAt :public-domain-colorization/isPublished :public-domain-colorization/resolutionTier])
+    (:invariant "ReviewConclusion.signedAt is not null implies ReviewConclusion.reviewerId is not null")
+    (:meaning "Requires that every ReviewConclusion must be signed by a human reviewer before gating any derivative asset publication."))
+
+  (class :public-domain-colorization/ReviewConclusion
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :public-domain-colorization/entityId)
+    (:required [:public-domain-colorization/entityId :public-domain-colorization/reviewerId :public-domain-colorization/jurisdiction :public-domain-colorization/conclusion :public-domain-colorization/signedAt :public-domain-colorization/rationale])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A colorized or restored derivative output asset released with a machine-readable notice separating source public-domain evidence from new restoration contribution rights."))
+    (:meaning "A human reviewer's jurisdiction-specific public-domain conclusion, required before any derivative asset can be published."))
 
   (relation :public-domain-colorization/hasProvenanceBundle
     (:from :public-domain-colorization/MediaWork)
@@ -73,44 +81,56 @@
     (:to :public-domain-colorization/ColorizationRun)
     (:foreign-key :public-domain-colorization/entityId))
 
-  (relation :public-domain-colorization/requiresReviewConclusion
-    (:from :public-domain-colorization/RightsScreening)
-    (:to :public-domain-colorization/ReviewConclusion)
-    (:foreign-key :public-domain-colorization/entityId))
-
-  (relation :public-domain-colorization/generatesDerivativeAsset
+  (relation :public-domain-colorization/yieldsDerivativeAsset
     (:from :public-domain-colorization/ColorizationRun)
     (:to :public-domain-colorization/DerivativeAsset)
     (:foreign-key :public-domain-colorization/entityId))
+
+  (relation :public-domain-colorization/gatedByReviewConclusion
+    (:from :public-domain-colorization/DerivativeAsset)
+    (:to :public-domain-colorization/ReviewConclusion)
+    (:foreign-key :public-domain-colorization/entityId))
+
+  (cross-relation :public-domain-colorization/publicDomainColorizationToRepositoryAnchor
+    (:from :public-domain-colorization/MediaWork)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :public-domain-colorization/repositoryAnchorId))
+
+  (cross-relation :public-domain-colorization/publicDomainColorizationToCanonicalParent
+    (:from :public-domain-colorization/MediaWork)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :public-domain-colorization/canonicalTargetId))
 
   (action :public-domain-colorization/ingest-source-material
     (:target :public-domain-colorization/MediaWork)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Legally ingest source material for a media work, marking it as available for the restoration and colorization pipeline."))
-
-  (action :public-domain-colorization/record-provenance-evidence
-    (:target :public-domain-colorization/ProvenanceBundle)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Attach a new evidence item to a provenance bundle, incrementing the evidence count and updating the provenance narrative."))
+    (:meaning "Ingest legally sourced public-domain audiovisual material into the ontology, creating a MediaWork record with source provenance."))
 
   (action :public-domain-colorization/submit-rights-screening
     (:target :public-domain-colorization/RightsScreening)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Delegate a per-jurisdiction rights screening request to the copyright screening service and record the initial screening outcome."))
+    (:meaning "Submit a per-jurisdiction rights screening request to copyright.etzhayyim.com for a media work."))
+
+  (action :public-domain-colorization/record-provenance-evidence
+    (:target :public-domain-colorization/ProvenanceBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record jurisdiction-specific public-domain evidence into a provenance bundle linked to a media work."))
 
   (action :public-domain-colorization/sign-review-conclusion
     (:target :public-domain-colorization/ReviewConclusion)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a human reviewer's jurisdiction-specific public-domain conclusion, gating publication for the associated rights screening."))
+    (:meaning "Have a human reviewer sign a jurisdiction-specific public-domain conclusion, gating derivative publication."))
 
   (action :public-domain-colorization/publish-derivative-asset
     (:target :public-domain-colorization/DerivativeAsset)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Release a colorized or restored derivative asset with its machine-readable notice, contingent on approved review conclusions for all target jurisdictions."))
+    (:meaning "Publish a colorized or restored derivative asset with a machine-readable notice, contingent on a signed review conclusion."))
 
 )
